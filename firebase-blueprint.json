@@ -1,0 +1,47 @@
+{
+  "entities": {
+    "breakHistory": {
+      "title": "Break History",
+      "description": "Log of educational break timer usage",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "The Firebase Auth UID of the user who logged this break"
+        },
+        "userEmail": {
+          "type": "string",
+          "description": "Email address of the user who logged this break"
+        },
+        "duration": {
+          "type": "integer",
+          "description": "Selected total duration of the break in seconds"
+        },
+        "note": {
+          "type": "string",
+          "description": "An optional note or topic for the educational break or class session"
+        },
+        "theme": {
+          "type": "string",
+          "description": "The background theme used during the break"
+        },
+        "completed": {
+          "type": "boolean",
+          "description": "Whether the break timer completed successfully or was stopped/reset"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when this break was logged"
+        }
+      },
+      "required": ["userId", "duration", "theme", "completed", "createdAt"]
+    }
+  },
+  "firestore": {
+    "breaks/{breakId}": {
+      "schema": "breakHistory",
+      "description": "Collection of educational break history logs"
+    }
+  }
+}

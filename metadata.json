@@ -1,0 +1,6 @@
+{
+  "name": "Educational Break Timer",
+  "description": "A refined, professional break time timer for educational classes and lectures. Features customizable durations, relaxing ambient backgrounds, full-screen projection view, and persistent break usage history.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

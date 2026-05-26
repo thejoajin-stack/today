@@ -1,0 +1,73 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Global default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+    
+    // Path variable validator
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    
+    // Shortcuts
+    function incoming() {
+      return request.resource.data;
+    }
+    
+    function existing() {
+      return resource.data;
+    }
+    
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+    
+    // Validation Blueprint for break entries
+    function isValidBreak(data) {
+      return data.userId == request.auth.uid
+        && (data.userEmail == null || (data.userEmail is string && data.userEmail == request.auth.token.email))
+        && data.duration is int
+        && data.duration > 0
+        && data.duration <= 86400 // max 24 hours
+        && data.theme is string
+        && data.theme.size() <= 100
+        && data.completed is bool
+        && data.createdAt == request.time
+        && (data.get('note', '') is string && data.get('note', '').size() <= 500);
+    }
+    
+    // Collections
+    match /breaks/{breakId} {
+      // Create break logs
+      allow create: if isEmailVerified()
+        && isValidId(breakId)
+        && isValidBreak(incoming())
+        && incoming().keys().hasAll(['userId', 'duration', 'theme', 'completed', 'createdAt'])
+        && incoming().keys().size() <= 7;
+        
+      // Fetch a single break log
+      allow get: if isEmailVerified()
+        && isValidId(breakId)
+        && existing().userId == request.auth.uid;
+        
+      // List query enforcement
+      allow list: if isEmailVerified()
+        && resource.data.userId == request.auth.uid;
+        
+      // Logs are immutable history records - update is forbidden
+      allow update: if false;
+        
+      // Allow users to delete their own history entries
+      allow delete: if isEmailVerified()
+        && isValidId(breakId)
+        && existing().userId == request.auth.uid;
+    }
+  }
+}
